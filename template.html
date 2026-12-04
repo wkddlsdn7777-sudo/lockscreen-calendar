@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+  html, body { width: 1170px; height: 2532px; overflow: hidden; }
+
+  body {
+    font-family: "Noto Sans CJK KR", "Noto Color Emoji", sans-serif;
+    background-color: #070c16;
+    background-image: url("bg.png");
+    background-size: 1170px 2532px;
+    background-position: top left;
+    background-repeat: no-repeat;
+    position: relative;
+  }
+
+  /* ── 잠금화면 시계 영역(위쪽)은 비워 둔다 ── */
+  .content {
+    position: absolute;
+    left: 0;
+    top: 900px;
+    width: 1170px;
+    padding: 0 96px;
+  }
+
+  .card {
+    background: linear-gradient(158deg, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.030) 44%, rgba(255,255,255,0.055) 100%);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 46px;
+    box-shadow:
+      0 34px 90px rgba(0,0,0,0.50),
+      0 2px 0 rgba(255,255,255,0.02) inset,
+      0 1px 0 rgba(255,255,255,0.10) inset;
+  }
+
+  /* ══ 달력 카드 ══ */
+  .cal { padding: 40px 42px 34px 42px; }
+
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 6px 18px 6px;
+  }
+  .kicker {
+    font-size: 22px;
+    letter-spacing: 6px;
+    color: #8296b8;
+    font-weight: 500;
+  }
+  .month {
+    margin-top: 8px;
+    font-size: 68px;
+    line-height: 1.06;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: #f3f6fc;
+  }
+  .yearleft { text-align: right; padding-bottom: 8px; }
+  .yearleft .n { font-size: 33px; font-weight: 700; color: #a8c2ea; letter-spacing: 0.5px; }
+  .yearleft .l { margin-top: 4px; font-size: 21px; letter-spacing: 2.4px; color: #6f83a4; }
+
+  .hair {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.00), rgba(255,255,255,0.14) 22%, rgba(255,255,255,0.14) 78%, rgba(255,255,255,0.00));
+    margin: 0 0 16px 0;
+  }
+
+  .weekdays, .grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .weekdays { padding-bottom: 6px; }
+  .weekdays div {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 500;
+    color: #7b8ca8;
+    padding: 10px 0;
+  }
+  .weekdays div.sun { color: #e08a8a; }
+  .weekdays div.sat { color: #7fb0dd; }
+
+  .grid { --cellh: 96px; }
+  .cell {
+    height: var(--cellh);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .num {
+    font-size: 40px;
+    font-weight: 500;
+    line-height: 1;
+    color: #e9eef8;
+    letter-spacing: -0.5px;
+    position: relative;
+    z-index: 2;
+  }
+  .cell.sun .num { color: #ec9191; }
+  .cell.sat .num { color: #8fc0ea; }
+  .cell.hol .num { color: #ec9191; }
+  .cell.muted .num { color: rgba(233,238,248,0.17); }
+
+  /* 큰 일정: 은은한 원형 하이라이트 */
+  .cell.event::before {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 76px; height: 76px;
+    margin: -38px 0 0 -38px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.085);
+    border: 1px solid rgba(255,255,255,0.11);
+  }
+
+  /* 오늘 */
+  .cell.today::before {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 78px; height: 78px;
+    margin: -39px 0 0 -39px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, rgba(168,200,255,0.32), rgba(120,158,220,0.12) 70%);
+    border: 1.5px solid rgba(176,206,255,0.62);
+    box-shadow: 0 0 26px rgba(120,164,240,0.30);
+  }
+  .cell.today .num { color: #ffffff; font-weight: 900; }
+
+  /* 강조 일정(코랄) */
+  .cell.accent .num { color: #ff6f6f; font-weight: 900; }
+  .cell.today.accent .num { color: #ffffff; }
+
+  .dots { height: 8px; margin-top: 5px; display: flex; gap: 4px; position: relative; z-index: 2; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  /* ══ 일정 카드 ══ */
+  .sched { margin-top: 22px; padding: 30px 42px 26px 42px; }
+  .sched-label {
+    font-size: 20px;
+    letter-spacing: 5px;
+    color: #7488a9;
+    font-weight: 500;
+    margin: 0 0 8px 4px;
+  }
+  .row { display: flex; align-items: center; height: 66px; }
+  .row .emoji { font-size: 29px; width: 48px; flex: 0 0 48px; line-height: 1; }
+  .row .d {
+    font-size: 31px; font-weight: 700; color: #cfdcf1;
+    flex: 0 0 244px; letter-spacing: -0.4px; white-space: nowrap;
+  }
+  .row .t { font-size: 31px; font-weight: 400; color: #eef3fb; letter-spacing: -0.2px; margin-left: 22px; white-space: nowrap; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .row.accent .d { color: #ff8080; }
+  .row.more .t { color: #8fa2bf; font-weight: 500; }
+  .row.empty .t { color: #7f93b3; font-weight: 400; }
+
+  .srow-line {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.10), rgba(255,255,255,0.10) 70%, rgba(255,255,255,0.00));
+    margin: 8px 0 10px 0;
+  }
+
+  .legend {
+    display: flex; align-items: center;
+    padding: 0 4px;
+    font-size: 21px; color: #8fa2bf; letter-spacing: 0.2px;
+    height: 30px; white-space: nowrap;
+  }
+  .legend .key { display: inline-flex; align-items: center; margin-right: 10px; }
+  .legend .key i {
+    width: 7px; height: 7px; border-radius: 50%;
+    display: inline-block; margin-right: 9px;
+  }
+  .legend + .legend { margin-top: 4px; }
+
+  .foot {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 10px 4px 0 4px;
+  }
+  .foot .goal { font-size: 26px; color: #b9cbe6; font-weight: 500; letter-spacing: 0.2px; white-space: nowrap; }
+  .foot .goal b { color: #eaf1fb; font-weight: 700; }
+  .foot .sub { font-size: 22px; color: #7c90b1; letter-spacing: 0.3px; white-space: nowrap; }
+</style>
+</head>
+<body>
+  <div class="content" id="content">
+    <div class="card cal">
+      <div class="head">
+        <div>
+          <div class="kicker" id="kicker"></div>
+          <div class="month" id="month"></div>
+        </div>
+        <div class="yearleft">
+          <div class="n" id="yleft"></div>
+          <div class="l">연말까지</div>
+        </div>
+      </div>
+
+      <div class="hair"></div>
+
+      <div class="weekdays">
+        <div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div>
+      </div>
+
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="card sched" id="sched">
+      <div class="sched-label" id="schedlabel">KEY DATES</div>
+      <div id="rows"></div>
+      <div id="legends"></div>
+      <div class="srow-line" id="srowline"></div>
+      <div class="foot">
+        <div class="goal" id="goal"></div>
+        <div class="sub" id="goalnote"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const D = /*__DATA__*/ {};
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+document.getElementById("kicker").textContent = D.kicker;
+document.getElementById("month").textContent = D.monthLabel;
+document.getElementById("yleft").textContent = D.yearLeft;
+document.getElementById("goal").innerHTML = D.goalHtml;
+document.getElementById("goalnote").textContent = D.goalNote || "";
+
+const grid = document.getElementById("grid");
+grid.style.setProperty("--cellh", D.cellH + "px");
+grid.innerHTML = D.cells.map(c => {
+  const dot = c.dot
+    ? `<span class="dot" style="background:${c.dot}"></span>`
+    : "";
+  return `<div class="${c.cls}"><span class="num">${c.num}</span><div class="dots">${dot}</div></div>`;
+}).join("");
+
+const rowsEl = document.getElementById("rows");
+if (D.rows.length) {
+  rowsEl.innerHTML = D.rows.map(r => `
+    <div class="row${r.accent ? " accent" : ""}${r.more ? " more" : ""}${r.empty ? " empty" : ""}">
+      <div class="emoji">${r.emoji || ""}</div>
+      <div class="d">${esc(r.d)}</div>
+      <div class="t">${esc(r.t)}</div>
+    </div>`).join("");
+} else {
+  document.getElementById("schedlabel").style.display = "none";
+}
+
+const legendEl = document.getElementById("legends");
+if (D.legends.length) {
+  legendEl.innerHTML = D.legends.map(l => `
+    <div class="legend"><span class="key"><i style="background:${l.color}"></i>${esc(l.label)}</span><span>${esc(l.text)}</span></div>`).join("");
+}
+if (!D.rows.length && !D.legends.length) document.getElementById("srowline").style.display = "none";
+
+/* ── 넘치는 텍스트는 폰트 크기를 줄여 카드 안에 맞춘다 ── */
+function fit(el, maxW, minPx) {
+  let px = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > maxW && px > minPx) {
+    px -= 1;
+    el.style.fontSize = px + "px";
+  }
+}
+const cardInner = 894;
+document.querySelectorAll("#rows .row").forEach(row => {
+  const d = row.querySelector(".d"), t = row.querySelector(".t");
+  for (let guard = 0; guard < 40; guard++) {
+    const overflow = Math.round(d.scrollWidth + (parseFloat(getComputedStyle(t).marginLeft) || 0) + t.scrollWidth) - cardInner;
+    if (overflow <= 0) break;
+    const dPx = parseFloat(getComputedStyle(d).fontSize);
+    const tPx = parseFloat(getComputedStyle(t).fontSize);
+    if (dPx <= 24 && tPx <= 24) break;
+    d.style.fontSize = Math.max(24, dPx - 1) + "px";
+    t.style.fontSize = Math.max(24, tPx - 1) + "px";
+  }
+});
+document.querySelectorAll("#legends .legend").forEach(l => fit(l, cardInner, 16));
+document.querySelectorAll(".foot > div").forEach(el => fit(el, 440, 18));
+
+/* ── 잠금화면 하단(손전등·카메라 자리)을 침범하면 위로 올린다 ── */
+const content = document.getElementById("content");
+const h = content.getBoundingClientRect().height;
+let topY = 900;
+if (topY + h > 2330) topY = Math.max(840, 2330 - h);
+content.style.top = topY + "px";
+
+window.__metrics = () => {
+  const c = document.querySelectorAll(".cell").length;
+  const lastRow = document.querySelectorAll("#rows .row");
+  return {
+    top: Math.round(content.getBoundingClientRect().top),
+    bottom: Math.round(content.getBoundingClientRect().bottom),
+    height: Math.round(content.getBoundingClientRect().height),
+    cells: c,
+    rows: lastRow.length,
+    overflowRows: [...lastRow].filter(r => r.scrollWidth > r.clientWidth + 1).length,
+    docW: document.documentElement.scrollWidth,
+    docH: document.documentElement.scrollHeight,
+    gridH: Math.round(document.getElementById("grid").getBoundingClientRect().height),
+  };
+};
+</script>
+</body>
+</html>
