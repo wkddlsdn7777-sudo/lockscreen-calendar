@@ -1,0 +1,23 @@
+{
+  "_how_to": "date/end는 YYYY-MM-DD. ring=true면 달력에 원형 하이라이트, list=true면 아래 KEY DATES 목록에 표시, accent=true면 코랄색. dots는 달력 점 표시(legend는 목록 아래 한 줄). 새 일정은 events 배열에 한 줄 추가하면 됩니다.",
+  "meta": {
+    "wedding_date": "2028-08-01",
+    "wedding_label": "2028.08까지",
+    "goal_note": "목표: 월 500 · 결혼 자금 차곡차곡",
+    "accent_md": ["12-25"]
+  },
+  "events": [
+    {"date": "2026-12-09", "title": "대구시 시민기자단 마감", "emoji": "📰", "ring": false, "list": true},
+    {"date": "2026-12-10", "title": "월급 & 예산 정리", "emoji": "💰", "ring": false, "list": true},
+    {"date": "2026-12-13", "title": "판교 성가대 연습 13:00", "emoji": "🎼", "ring": true, "list": true},
+    {"date": "2026-12-20", "title": "옥천 리허설 (종일)", "emoji": "🎵", "ring": true, "list": true},
+    {"date": "2026-12-27", "end": "2026-12-28", "title": "강탄 109주년 본 행사", "emoji": "✨", "ring": true, "list": true, "accent": true}
+  ],
+  "dots": [
+    {
+      "label": "녹음 제출일 (불참 연습일)",
+      "color": "#a6b6ff",
+      "dates": ["2026-12-09", "2026-12-14", "2026-12-16", "2026-12-17", "2026-12-23", "2026-12-25"]
+    }
+  ]
+}
